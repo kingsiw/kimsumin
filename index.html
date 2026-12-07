@@ -366,12 +366,8 @@ button{cursor:pointer}
       </div>
 
       <div class="agree">
-        <div class="ag all"><label><input type="checkbox" class="chk" id="agAll">모두 동의할게요</label></div>
         <div class="ag"><label><input type="checkbox" class="chk" id="agRule"><span><em>[필수]</em> 게임 규칙을 읽었어요</span></label><button type="button" class="more" data-toggle="dRule" aria-expanded="false">보기</button></div>
         <div class="detail" id="dRule" hidden></div>
-        <div class="ag"><label><input type="checkbox" class="chk" id="agPriv"><span><em>[필수]</em> 개인정보 수집·이용에 동의해요</span></label><button type="button" class="more" data-toggle="dPriv" aria-expanded="false">보기</button></div>
-        <p class="ag-note" id="privNote"><span aria-hidden="true">🗑️</span><span>개인정보는 <b>언제든지 삭제 요청할 수 있어요</b></span></p>
-        <div class="detail" id="dPriv" hidden></div>
       </div>
     </div>
     <div class="sheet-foot">
@@ -1095,7 +1091,7 @@ button{cursor:pointer}
      ⑥ 참가 신청서 (닉네임 · 나이 · MBTI) → 카톡 채널 채팅으로 연결
      ══════════════════════════════════════════════════════════ */
   const scrim = $('#scrim'), form = $('#form'), nick = $('#nick'), age = $('#age'), goKakao = $('#goKakao');
-  const agAll = $('#agAll'), agRule = $('#agRule'), agPriv = $('#agPriv');
+  const agRule = $('#agRule');
   const MBTIS = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
   const fs = { mbti: '', busy: false, touched: { nick: false, age: false } };
   let formResolve = null;
@@ -1107,15 +1103,6 @@ button{cursor:pointer}
     '· 미션 <b>3개를 모두</b> 완료해야 고른 기프티콘을 받을 수 있어요.<br>' +
     '· “나갈 수 없다”는 건 게임 속 설정이에요. 개인정보 삭제 요청은 언제든 할 수 있어요.<br>' +
     '· 미션은 모두 학교 안에서 할 수 있는 안전한 것만 나가요.';
-  $('#dPriv').innerHTML =
-    '· 수집 항목: 닉네임, 나이, MBTI, 받고 싶은 기프티콘, 어느 구역 QR 로 들어왔는지, (카톡 채팅 시) 카카오톡 프로필 이름<br>' +
-    '· 이용 목적: 지령 전달, 미션 확인, 기프티콘 지급<br>' +
-    '· 보관 기간: 게임이 끝나면 바로 파기해요<br>' +
-    '· <b>삭제 요청: 언제든지 가능해요</b> — ' + esc(CONFIG.contact) + '<br>' +
-    '· 신청서는 카카오톡 채널 채팅으로만 전달되고, 운영자만 볼 수 있어요. 이 사이트 서버에는 저장하지 않아요.<br>' +
-    '· 방문 횟수는 개인정보 없이 숫자로만 세요.<br>' +
-    '· 만 14세 미만은 참여할 수 없어요.<br>' +
-    '· 동의하지 않아도 되지만, 그러면 게임에 참여할 수 없어요.';
 
   const grid = $('#mbtiGrid');
   MBTIS.concat(['모름']).forEach(t => {
@@ -1131,7 +1118,7 @@ button{cursor:pointer}
 
   const okNick = () => { const v = nick.value.trim(); return v.length >= 1 && v.length <= 12; };
   const okAge = () => /^\d{2}$/.test(age.value.trim()) && Number(age.value) >= 14;
-  const formValid = () => okNick() && okAge() && !!fs.mbti && agRule.checked && agPriv.checked;
+  const formValid = () => okNick() && okAge() && !!fs.mbti && agRule.checked;
   const formData = () => ({ nick: nick.value.trim(), age: age.value.trim(), mbti: fs.mbti, gift: store.get('qg_gift') || CONFIG.gifts[0].id, zone: currentZone() });
 
   function setHelp(id, msg, isErr) {
@@ -1152,7 +1139,6 @@ button{cursor:pointer}
   function refresh() {
     if (fs.touched.nick) { const bad = !okNick(); nick.classList.toggle('err', bad); setHelp('hNick', bad ? '닉네임을 1~12자로 적어 주세요' : '', bad); }
     if (fs.touched.age) { const bad = !okAge(); age.classList.toggle('err', bad); setHelp('hAge', bad ? '숫자 2자리로 적어 주세요 (만 14세 이상)' : '', bad); }
-    agAll.checked = agRule.checked && agPriv.checked;
     const ok = !fs.busy && formValid();
     goKakao.setAttribute('aria-disabled', String(!ok));
     paintPreview();
@@ -1161,8 +1147,7 @@ button{cursor:pointer}
   age.addEventListener('input', () => { age.value = age.value.replace(/\D/g, '').slice(0, 2); fs.touched.age = true; refresh(); });
   nick.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); age.focus(); } });
   age.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); age.blur(); } });
-  [agRule, agPriv].forEach(c => c.addEventListener('change', refresh));
-  agAll.addEventListener('change', () => { agRule.checked = agPriv.checked = agAll.checked; refresh(); });
+  agRule.addEventListener('change', refresh);
   $$('.more').forEach(b => b.addEventListener('click', () => {
     const d = $('#' + b.dataset.toggle), open = d.hidden;
     d.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '접기' : '보기';
